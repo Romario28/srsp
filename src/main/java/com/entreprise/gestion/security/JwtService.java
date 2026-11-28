@@ -1,6 +1,7 @@
 package com.entreprise.gestion.security;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +36,7 @@ public class JwtService {
                 .subject(userDetails.getUsername())               // [CORRECTION] était setSubject
                 .issuedAt(new Date())                             // [CORRECTION] était setIssuedAt
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration)) // [CORRECTION] était setExpiration
-                .signWith(getSignKey())                           // [CORRECTION] SignatureAlgorithm.HS256 supprimé (déduit de la clé)
+                .signWith(getSignKey(), Jwts.SIG.HS256)                           // [CORRECTION] SignatureAlgorithm.HS256 supprimé (déduit de la clé)
                 .compact();
     }
 
