@@ -11,12 +11,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Rôles : créés s'ils manquent (toute base). Jeu de démonstration : base sans compte uniquement.
- *   admin@gmail.com            ADMIN : accès total
- *   sophie.martin@gmail.com    CHEF : ministère 21 ; voit aussi la liste des comptes de son périmètre
- *   hanta.rabe@gmail.com       RH : ministère 21
- *   jean.rakoto@gmail.com      AGENT lié au matricule MATRICULE_AGENT_DEMO (agent du ministère 21), lecture seule
+ *   admin@gmail.com          ADMIN : accès total
+ *   maclionel@gmail.com      CHEF : ministère 21 ; voit aussi la liste des comptes de son périmètre
+ *   herveclivert@gmail.com   RH : ministère 21
+ *   jeanleon@gmail.com       AGENT lié au matricule MATRICULE_AGENT_DEMO (agent du ministère 21), lecture seule
  * Les codes de périmètre sont des textes libres : ils prendront effet une fois les référentiels importés.
- * [MODIFIÉ] Chef en ministère 21 (était : 05), pour superviser les comptes RH et Agent.
+ * [MODIFIÉ] comptes de soutenance : Mac Lionel, Herve Clivert, Jean Leon.
  */
 @Component
 @Order(1)
@@ -50,15 +50,15 @@ public class DataInitializer implements CommandLineRunner {
                     .libelle("(SRSP) Service Regional de la Solde et des Pensions").build());
         }
 
-        compte("admin@gmail.com", "Admin123!", null, null, null, roleAdmin);   // [MODIFIÉ]
+        compte("admin@gmail.com", "Admin123!", null, null, null, roleAdmin);   // inchangé
 
-        Utilisateur sophie = compte("sophie.martin@gmail.com", "Chef123!", "Sophie", "Martin", null, roleChef);   // [MODIFIÉ]
-        perimetre(sophie, DimensionPerimetre.MINISTERE, MINISTERE_DEMO);   // [MODIFIÉ]
+        Utilisateur lionel = compte("maclionel@gmail.com", "Chef123!", "Lionel", "Mac", null, roleChef);   // [MODIFIÉ]
+        perimetre(lionel, DimensionPerimetre.MINISTERE, MINISTERE_DEMO);
 
-        Utilisateur hanta = compte("hanta.rabe@gmail.com", "Rh123!", "Hanta", "Rabe", null, roleRh);   // [MODIFIÉ]
-        perimetre(hanta, DimensionPerimetre.MINISTERE, MINISTERE_DEMO);   // [MODIFIÉ] était : 05 + FIV L01
+        Utilisateur clivert = compte("herveclivert@gmail.com", "Rh123!", "Clivert", "Herve", null, roleRh);   // [MODIFIÉ]
+        perimetre(clivert, DimensionPerimetre.MINISTERE, MINISTERE_DEMO);
 
-        compte("jean.rakoto@gmail.com", "Agent123!", "Jean", "Rakoto", MATRICULE_AGENT_DEMO, roleAgent);   // [MODIFIÉ]
+        compte("jeanleon@gmail.com", "Agent123!", "Jean", "Leon", MATRICULE_AGENT_DEMO, roleAgent);   // [MODIFIÉ]
 
         String motDePasseSecours = System.getenv().getOrDefault("SUPERADMIN_PASSWORD", "SuperSecret_ChangeMe_2024!");
         utilisateurRepository.save(Utilisateur.builder()
@@ -70,11 +70,11 @@ public class DataInitializer implements CommandLineRunner {
 
             ╔══════════════════════════════════════════════════════════════╗
             ║ admin@gmail.com           Admin123!   ADMIN                  ║
-            ║ sophie.martin@gmail.com   Chef123!    CHEF (ministère 21)    ║
-            ║ hanta.rabe@gmail.com      Rh123!      RH (ministère 21)      ║
-            ║ jean.rakoto@gmail.com     Agent123!   AGENT (matricule %s) ║
+            ║ maclionel@gmail.com       Chef123!    CHEF (ministère 21)    ║
+            ║ herveclivert@gmail.com    Rh123!      RH (ministère 21)      ║
+            ║ jeanleon@gmail.com        Agent123!   AGENT (matricule %s) ║
             ╚══════════════════════════════════════════════════════════════╝
-            """.formatted(MATRICULE_AGENT_DEMO));   // [MODIFIÉ] Chef : ministère 21
+            """.formatted(MATRICULE_AGENT_DEMO));
     }
 
     private Role role(String nom, String desc) {
