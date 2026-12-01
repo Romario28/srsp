@@ -40,7 +40,8 @@ public class ExportService {
         this.dossierService=dossierService;
     }
 
-    @Transactional(readOnly = true)
+    // La méthode écrit le journal d'audit : lecture seule interdite sur PostgreSQL
+    @Transactional
     public Fichier preparer(DemandeExport d, UserDetailsImpl acteur, String ip) {
         if (!acteur.accedeAnticipation()) throw new AccessDeniedException("Export non autorisé pour ce profil.");
         List<Object[]> lignes = new ArrayList<>();
