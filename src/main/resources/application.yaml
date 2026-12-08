@@ -2,12 +2,18 @@ spring:
   mvc:
     format:
       date: iso
-  # PostgreSQL (était : H2 en mémoire). À adapter : nom de la base, utilisateur, mot de passe.
+  # PostgreSQL. En prod (Render), surcharger via SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
   datasource:
-    url: jdbc:postgresql://localhost:5432/sigpap
-    username: postgres
-    password: romario316
-    driver-class-name: org.postgresql.Driver
+    url:
+    username:
+    password:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 120000
+      max-lifetime: 240000
+      connection-timeout: 60000
+
   jpa:
     hibernate:
       # « update » crée les tables et ajoute les colonnes manquantes, sans rien supprimer.
@@ -63,9 +69,12 @@ server:
 
 app:
   jwt:
-    # Clé Base64 de 256 bits minimum pour HS256. À remplacer avant tout déploiement réel.
-    secret: "4D6251655468576D5A7134743777217A25432A462D4A614E645267556B586E32"
+    # Clé Base64 de 256 bits minimum pour HS256. En prod : APP_JWT_SECRET (Render).
+    secret: ""
     expiration: 86400000   # 24 h en millisecondes
+  # Origines CORS supplémentaires (prod). En prod : APP_CORS_ORIGINS (ex. https://sigpap.pages.dev)
+  cors:
+    origins: ""
 
 logging:
   level:
