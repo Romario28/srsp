@@ -1,5 +1,6 @@
 package com.entreprise.gestion.service.acces;
 
+import com.entreprise.gestion.entite.anticipation.Agent;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -7,8 +8,8 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PerimetreTest {
-    private static Perimetre p(Set<String> ministeres, Set<String> soas, Set<String> fivs) {
-        return new Perimetre(false, ministeres, soas, fivs);
+    private static Perimetre p(Set<String> ministeres, Set<String> soas, Set<String> regions) {
+        return new Perimetre(false, ministeres, soas, regions);
     }
 
     @Test void unComptePlusPetitQueLeChefEstCouvert() {
@@ -34,5 +35,11 @@ class PerimetreTest {
         assertThat(libre.restreint()).isFalse();
         assertThat(libre.ministeresPourRequete()).isNotEmpty();
         assertThat(p(Set.of("05"), Set.of(), Set.of()).restreintMinisteres()).isTrue();
+    }
+    @Test void unAgentSansRegionEstExcluSiLaRegionEstRestreinte() {
+        Perimetre r = new Perimetre(false, Set.of(), Set.of(), Set.of("R3"));
+        assertThat(r.autorise(Agent.builder().regCode("R3").build())).isTrue();
+        assertThat(r.autorise(Agent.builder().regCode("R4").build())).isFalse();
+        assertThat(r.autorise(new Agent())).isFalse();
     }
 }

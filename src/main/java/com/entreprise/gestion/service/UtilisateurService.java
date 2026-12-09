@@ -226,15 +226,15 @@ public class UtilisateurService {
     }
 
     private static Perimetre perimetreCompte(Utilisateur u) {
-        Set<String> ministeres = new HashSet<>(), soas = new HashSet<>(), fivs = new HashSet<>();
+        Set<String> ministeres = new HashSet<>(), soas = new HashSet<>(), regions = new HashSet<>();
         for (PerimetreUtilisateur p : u.getPerimetres()) {
             switch (p.getDimension()) {
                 case MINISTERE -> ministeres.add(p.getCode());
                 case SOA -> soas.add(p.getCode());
-                case FIV -> fivs.add(p.getCode());
+                case REGION -> regions.add(p.getCode());
             }
         }
-        return new Perimetre(false, ministeres, soas, fivs);
+        return new Perimetre(false, ministeres, soas, regions);
     }
 
     /** Un agent n'a qu'un compte. L'existence de l'agent n'est PAS exigée (le compte peut précéder l'import). */
@@ -279,7 +279,7 @@ public class UtilisateurService {
         Map<DimensionPerimetre, Set<String>> voulus = new EnumMap<>(DimensionPerimetre.class);
         voulus.put(DimensionPerimetre.MINISTERE, codes(demande == null ? null : demande.ministeres()));
         voulus.put(DimensionPerimetre.SOA, codes(demande == null ? null : demande.soas()));
-        voulus.put(DimensionPerimetre.FIV, codes(demande == null ? null : demande.fivs()));
+        voulus.put(DimensionPerimetre.REGION, codes(demande == null ? null : demande.regions()));
 
         u.getPerimetres().removeIf(p -> !voulus.get(p.getDimension()).contains(p.getCode()));
         for (var entree : voulus.entrySet()) {
@@ -334,11 +334,11 @@ public class UtilisateurService {
         u.getPerimetres().forEach(p -> parDimension.get(p.getDimension()).add(p.getCode()));
         parDimension.values().forEach(Collections::sort);
         return new PerimetreDTO(parDimension.get(DimensionPerimetre.MINISTERE), parDimension.get(DimensionPerimetre.SOA),
-                parDimension.get(DimensionPerimetre.FIV));
+                parDimension.get(DimensionPerimetre.REGION));
     }
 
     private static String resume(PerimetreDTO p) {
-        return "ministères " + liste(p.ministeres()) + ", SOA " + liste(p.soas()) + ", FIV " + liste(p.fivs());
+        return "ministères " + liste(p.ministeres()) + ", SOA " + liste(p.soas()) + ", régions " + liste(p.regions());
     }
     private static String liste(List<String> l) { return l.isEmpty() ? "tous" : l.toString(); }
     private static String libelleLien(String matricule) { return matricule == null ? "aucun" : matricule; }

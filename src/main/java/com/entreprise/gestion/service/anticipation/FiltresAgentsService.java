@@ -26,9 +26,9 @@ public class FiltresAgentsService {
                 agentRepository.optionsCorps(),
                 agentRepository.optionsGrades(),
                 sansLibelle(agentRepository.categories()),
-                limiter(agentRepository.optionsFiv(), p, p.restreintFivs(), p.fivs()),
+                limiter(agentRepository.optionsFiv(), p, false, Set.of()),
                 limiter(agentRepository.optionsSoa(), p, p.restreintSoas(), p.soas()),
-                sansLibelle(agentRepository.regions()),
+                limiter(sansLibelle(agentRepository.regions()), p, p.restreintRegions(), p.regions()),
                 limiter(agentRepository.optionsMinisteres(), p, p.restreintMinisteres(), p.ministeres()));
     }
 

@@ -274,24 +274,24 @@ public class DemandeCompteService {
                 ? List.of(agent.getMinistere().getCode()) : List.of();
         List<String> soas = agent.getSoa() != null && agent.getSoa().getCode() != null
                 ? List.of(agent.getSoa().getCode()) : List.of();
-        List<String> fivs = agent.getLocalite() != null && agent.getLocalite().getCode() != null
-                ? List.of(agent.getLocalite().getCode()) : List.of();
-        return new PerimetreDTO(mins, soas, fivs);
+        List<String> regions = agent.getRegCode() != null && !agent.getRegCode().isBlank()
+                ? List.of(agent.getRegCode().trim()) : List.of();
+        return new PerimetreDTO(mins, soas, regions);
     }
 
     private static Perimetre perimetreDepuis(PerimetreDTO dto) {
         if (dto == null) return Perimetre.aucun();
         Set<String> mins = dto.ministeres() == null ? Set.of() : dto.ministeres().stream().map(DemandeCompteService::nettoyer).filter(Objects::nonNull).collect(Collectors.toSet());
         Set<String> soas = dto.soas() == null ? Set.of() : dto.soas().stream().map(DemandeCompteService::nettoyer).filter(Objects::nonNull).collect(Collectors.toSet());
-        Set<String> fivs = dto.fivs() == null ? Set.of() : dto.fivs().stream().map(DemandeCompteService::nettoyer).filter(Objects::nonNull).collect(Collectors.toSet());
-        return new Perimetre(false, mins, soas, fivs);
+        Set<String> regions = dto.regions() == null ? Set.of() : dto.regions().stream().map(DemandeCompteService::nettoyer).filter(Objects::nonNull).collect(Collectors.toSet());
+        return new Perimetre(false, mins, soas, regions);
     }
 
     private void appliquerPerimetre(Utilisateur u, PerimetreDTO demande) {
         Map<DimensionPerimetre, Set<String>> voulus = new EnumMap<>(DimensionPerimetre.class);
         voulus.put(DimensionPerimetre.MINISTERE, codes(demande == null ? null : demande.ministeres()));
         voulus.put(DimensionPerimetre.SOA, codes(demande == null ? null : demande.soas()));
-        voulus.put(DimensionPerimetre.FIV, codes(demande == null ? null : demande.fivs()));
+        voulus.put(DimensionPerimetre.REGION, codes(demande == null ? null : demande.regions()));
 
         u.getPerimetres().removeIf(p -> !voulus.get(p.getDimension()).contains(p.getCode()));
         for (var entree : voulus.entrySet()) {

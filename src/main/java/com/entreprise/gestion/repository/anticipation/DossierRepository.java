@@ -33,7 +33,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
             +"AND (cast(:categorie as string) IS NULL OR c.categorie=:categorie) AND (cast(:fiv as string) IS NULL OR l.code=:fiv) "
             +"AND (cast(:soa as string) IS NULL OR s.code=:soa) "
             +"AND (cast(:region as string) IS NULL OR g.regCode=:region) AND (cast(:ministere as string) IS NULL OR m.code=:ministere) "
-            +"AND (:pMinistere = false OR m.code IN :pMinisteres) AND (:pSoa = false OR s.code IN :pSoas) AND (:pFiv = false OR l.code IN :pFivs) "
+            +"AND (:pMinistere = false OR m.code IN :pMinisteres) AND (:pSoa = false OR s.code IN :pSoas) AND (:pRegion = false OR g.regCode IN :pRegions) "
             +"AND (:multiples = false OR (SELECT COUNT(x) FROM Dossier x WHERE x.agent.matricule = g.matricule) > 1)";
     String FILTRES="d.statut IN :statuts AND (cast(:preparationMax as LocalDate) IS NULL OR d.datePreparation<=:preparationMax) "
             +"AND (cast(:echeanceMin as LocalDate) IS NULL OR d.dateEcheance>=:echeanceMin) "
@@ -49,7 +49,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
             @Param("multiples") boolean multiples,
             @Param("pMinistere") boolean pMinistere,@Param("pMinisteres") Collection<String> pMinisteres,
             @Param("pSoa") boolean pSoa,@Param("pSoas") Collection<String> pSoas,
-            @Param("pFiv") boolean pFiv,@Param("pFivs") Collection<String> pFivs,
+            @Param("pRegion") boolean pRegion,@Param("pRegions") Collection<String> pRegions,
             Pageable page);
 
     default Page<Dossier> rechercher(Collection<StatutDossier> statuts,TypeAnticipation type,String matricule,VueDossier.Bornes b,
@@ -58,7 +58,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
         return rechercherFiltre(statuts,b.preparationMax(),b.echeanceMin(),b.echeanceMax(),nom(type),matricule,
                 nom(f.statutAgent()),f.corps(),f.grade(),f.categorie(),f.fiv(),f.soa(),f.region(),f.ministere(),multiples,
                 p.restreintMinisteres(),p.ministeresPourRequete(),p.restreintSoas(),p.soasPourRequete(),
-                p.restreintFivs(),p.fivsPourRequete(),page);
+                p.restreintRegions(),p.regionsPourRequete(),page);
     }
 
     @Query("SELECT d FROM Dossier d "+JOINTURES_FETCH+" WHERE "+FILTRES)
@@ -70,7 +70,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
             @Param("multiples") boolean multiples,
             @Param("pMinistere") boolean pMinistere,@Param("pMinisteres") Collection<String> pMinisteres,
             @Param("pSoa") boolean pSoa,@Param("pSoas") Collection<String> pSoas,
-            @Param("pFiv") boolean pFiv,@Param("pFivs") Collection<String> pFivs,
+            @Param("pRegion") boolean pRegion,@Param("pRegions") Collection<String> pRegions,
             Sort sort);
 
     default List<Dossier> rechercherTous(Collection<StatutDossier> statuts,TypeAnticipation type,String matricule,VueDossier.Bornes b,
@@ -79,7 +79,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
         return rechercherTousFiltre(statuts,b.preparationMax(),b.echeanceMin(),b.echeanceMax(),nom(type),matricule,
                 nom(f.statutAgent()),f.corps(),f.grade(),f.categorie(),f.fiv(),f.soa(),f.region(),f.ministere(),multiples,
                 p.restreintMinisteres(),p.ministeresPourRequete(),p.restreintSoas(),p.soasPourRequete(),
-                p.restreintFivs(),p.fivsPourRequete(),sort);
+                p.restreintRegions(),p.regionsPourRequete(),sort);
     }
 
     Optional<Dossier> findByAgentMatriculeAndTypeAndDateEcheance(String matricule,TypeAnticipation type,LocalDate dateEcheance);
@@ -95,7 +95,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
             @Param("multiples") boolean multiples,
             @Param("pMinistere") boolean pMinistere,@Param("pMinisteres") Collection<String> pMinisteres,
             @Param("pSoa") boolean pSoa,@Param("pSoas") Collection<String> pSoas,
-            @Param("pFiv") boolean pFiv,@Param("pFivs") Collection<String> pFivs);
+            @Param("pRegion") boolean pRegion,@Param("pRegions") Collection<String> pRegions);
 
     default long compter(Collection<StatutDossier> statuts,TypeAnticipation type,String matricule,VueDossier.Bornes b,
             FiltreAgents f,boolean multiples,Perimetre p) {
@@ -103,7 +103,7 @@ public interface DossierRepository extends JpaRepository<Dossier,Long> {
         return compterFiltre(statuts,b.preparationMax(),b.echeanceMin(),b.echeanceMax(),nom(type),matricule,
                 nom(f.statutAgent()),f.corps(),f.grade(),f.categorie(),f.fiv(),f.soa(),f.region(),f.ministere(),multiples,
                 p.restreintMinisteres(),p.ministeresPourRequete(),p.restreintSoas(),p.soasPourRequete(),
-                p.restreintFivs(),p.fivsPourRequete());
+                p.restreintRegions(),p.regionsPourRequete());
     }
 
     /** Nom d'une énumération pour les requêtes ci-dessus ; null si absente. */

@@ -29,15 +29,15 @@ public class ControleAcces {
     public Perimetre perimetreDe(UserDetailsImpl acteur) {
         if (acteur.hasRole("ADMIN")) return Perimetre.tout();
         if (acteur.hasRole("AGENT")) return Perimetre.aucun();
-        Set<String> ministeres = new HashSet<>(), soas = new HashSet<>(), fivs = new HashSet<>();
+        Set<String> ministeres = new HashSet<>(), soas = new HashSet<>(), regions = new HashSet<>();
         for (PerimetreUtilisateur p : perimetreRepository.findByUtilisateurId(acteur.getId())) {
             switch (p.getDimension()) {
                 case MINISTERE -> ministeres.add(p.getCode());
                 case SOA -> soas.add(p.getCode());
-                case FIV -> fivs.add(p.getCode());
+                case REGION -> regions.add(p.getCode());
             }
         }
-        return new Perimetre(false, ministeres, soas, fivs);
+        return new Perimetre(false, ministeres, soas, regions);
     }
 
     /** Vrai si l'un des rôles du compte est listé dans dossiers.roles-exemptes-conflit (vide par défaut). */
