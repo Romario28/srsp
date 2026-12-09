@@ -36,7 +36,7 @@ public class BatchAnticipation {
     private final EntityManager entityManager;
     private final DossierGenerateur dossierGenerateur;
 
-    @Scheduled(cron = "${anticipation.batch.cron:0 0 */2 * * *}")
+    @Scheduled(cron = "${anticipation.batch.cron:0 0 */4 * * *}")
     @Transactional
     public void executer() {
         LocalDate aujourdhui = LocalDate.now();
