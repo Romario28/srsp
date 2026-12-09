@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AgentImporter implements ImporteurExcel {
 
-    private static final int TAILLE_LOT = 500;
+    private static final int TAILLE_LOT = 100;
 
     private final AgentRepository       agentRepository;
     private final CorpsRepository       corpsRepository;
