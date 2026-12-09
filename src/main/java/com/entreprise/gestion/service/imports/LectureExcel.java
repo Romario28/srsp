@@ -1,14 +1,31 @@
 package com.entreprise.gestion.service.imports;
 
 import com.entreprise.gestion.exception.BusinessException;
+import com.github.pjfanning.xlsx.StreamingReader;
 import org.apache.poi.ss.usermodel.*;
+
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class LectureExcel {
+
+    /** .xlsx : lecture en flux (mémoire faible). .xls : lecture classique. */
+    public static Workbook ouvrir(InputStream flux) throws IOException {
+        BufferedInputStream tampon = new BufferedInputStream(flux);
+        tampon.mark(4);
+        byte[] signature = tampon.readNBytes(2);
+        tampon.reset();
+        boolean xlsx = signature.length == 2 && signature[0] == 'P' && signature[1] == 'K';
+        return xlsx
+                ? StreamingReader.builder().rowCacheSize(100).bufferSize(4096).open(tampon)
+                : WorkbookFactory.create(tampon);
+    }
 
     public static String texte(Row ligne, int colonne) {
         Cell cellule = ligne.getCell(colonne);
@@ -34,16 +51,20 @@ public final class LectureExcel {
         }
     }
 
-    
     public static Map<String, Integer> indexerEntetes(Sheet feuille) {
-        Row entete = feuille.getRow(0);
+        return indexerEntetes(feuille.getRow(0));
+    }
+
+    public static Map<String, Integer> indexerEntetes(Row entete) {
         if (entete == null) {
             throw new BusinessException("FICHIER_SANS_ENTETES",
                     "La première ligne de la première feuille est vide : elle doit contenir les en-têtes de colonnes.");
         }
         Map<String, Integer> index = new HashMap<>();
         for (Cell cellule : entete) {
-            index.put(cellule.getStringCellValue().trim().toUpperCase(), cellule.getColumnIndex());
+            if (cellule.getCellType() == CellType.STRING) {
+                index.put(cellule.getStringCellValue().trim().toUpperCase(), cellule.getColumnIndex());
+            }
         }
         return index;
     }

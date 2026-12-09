@@ -3,9 +3,11 @@ package com.entreprise.gestion.service.imports;
 import com.entreprise.gestion.entite.anticipation.*;
 import com.entreprise.gestion.entite.anticipation.Soa;
 import com.entreprise.gestion.entite.anticipation.StatutAgent;
+import com.entreprise.gestion.exception.BusinessException;
 import com.entreprise.gestion.repository.referentiel.*;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class AgentImporter implements ImporteurExcel {
@@ -60,9 +63,14 @@ public class AgentImporter implements ImporteurExcel {
         int crees = 0, misAJour = 0, compteur = 0;
         List<String> erreurs = new ArrayList<>();
 
-        try (Workbook wb = WorkbookFactory.create(fichier)) {
+        try (Workbook wb = LectureExcel.ouvrir(fichier)) {
             Sheet feuille = wb.getSheetAt(0);
-            Map<String, Integer> col = LectureExcel.indexerEntetes(feuille);
+            Iterator<Row> lignes = feuille.iterator();
+            if (!lignes.hasNext()) {
+                throw new BusinessException("FICHIER_SANS_ENTETES",
+                        "La première feuille est vide : elle doit contenir les en-têtes de colonnes.");
+            }
+            Map<String, Integer> col = LectureExcel.indexerEntetes(lignes.next());
             LectureExcel.exigerColonnes(col, COLONNES_OBLIGATOIRES);
 
             int idxPoste        = LectureExcel.colonneObligatoire(col, "POSTE_AGENT_NUMERO");
@@ -89,8 +97,8 @@ public class AgentImporter implements ImporteurExcel {
             int idxRegCode      = LectureExcel.colonneObligatoire(col, "REG_CODE");
             int idxMinCode      = LectureExcel.colonneObligatoire(col, "MIN_CODE");
 
-            for (Row ligne : feuille) {
-                if (ligne.getRowNum() == 0) continue;
+            while (lignes.hasNext()) {
+                Row ligne = lignes.next();
 
                 String matricule = LectureExcel.texte(ligne, idxMatricule);
                 String cin = LectureExcel.texte(ligne, idxCin);
@@ -143,6 +151,7 @@ public class AgentImporter implements ImporteurExcel {
                     if (++compteur % TAILLE_LOT == 0) {
                         entityManager.flush();
                         entityManager.clear();
+                        log.info("Import agents : {} lignes traitées", compteur);
                     }
                 } catch (Exception e) {
                     erreurs.add("Ligne " + (ligne.getRowNum() + 1)
