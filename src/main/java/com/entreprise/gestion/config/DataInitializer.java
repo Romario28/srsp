@@ -66,6 +66,7 @@ public class DataInitializer implements CommandLineRunner {
                 .role(roleAdmin)
                 .statut(StatutUtilisateur.ACTIF).compteSysteme(true).build());
 
+
         System.out.println("""
 
             ╔══════════════════════════════════════════════════════════════╗

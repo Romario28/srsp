@@ -24,6 +24,7 @@ import java.util.Map;
 @Slf4j
 public class BatchAnticipation {
 
+
     // SUPPRIMÉ : private record SituationActuelle(String grade, LocalDate dateEffet) {}
 
     private static final int TAILLE_LOT = 500;
